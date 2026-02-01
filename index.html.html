@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>مكتبة الأسرار</title>
+
+<style>
+body {
+  background: linear-gradient(#2b1b0f, #0f0804);
+  font-family: Arial;
+  color: #fff;
+  text-align: center;
+}
+
+.container {
+  max-width: 950px;
+  margin: auto;
+  background: rgba(0,0,0,0.65);
+  padding: 20px;
+  border-radius: 20px;
+}
+
+.characters {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 15px;
+}
+
+.character {
+  background: #3b2a1a;
+  padding: 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  width: 120px;
+}
+
+.character.active {
+  background: #c9a227;
+  color: #000;
+}
+
+.paths {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 15px;
+}
+
+.path {
+  display: flex;
+  gap: 4px;
+}
+
+.step {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #555;
+}
+
+.step.done {
+  background: gold;
+}
+
+.scroll {
+  background: #f5e6c8;
+  color: #000;
+  padding: 18px;
+  border-radius: 10px;
+  font-size: 26px;
+  display: inline-block;
+  margin: 10px 0;
+}
+
+input {
+  font-size: 22px;
+  text-align: center;
+}
+
+button {
+  font-size: 20px;
+  padding: 6px 20px;
+  border-radius: 8px;
+  border: none;
+  background: #e6c200;
+  cursor: pointer;
+}
+
+.result {
+  font-size: 22px;
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>📚 مكتبة الأسرار</h1>
+<p>افتح المخطوطة لتتقدّم نحو الكتاب الذهبي</p>
+
+<div class="characters" id="chars"></div>
+
+<div class="paths" id="paths"></div>
+
+<div class="scroll" id="question"></div>
+<br>
+<input type="number" id="answer">
+<br><br>
+<button onclick="check()">فتح المخطوطة</button>
+
+<div class="result" id="result"></div>
+
+<audio id="correct" src="https://assets.mixkit.co/sfx/preview/mixkit-magic-sweep-game-trophy-257.mp3"></audio>
+<audio id="wrong" src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3"></audio>
+</div>
+
+<script>
+const characters = [
+  {icon:"🧙‍♂️", name:"الحكيم"},
+  {icon:"🧝‍♀️", name:"أمينة المكتبة"},
+  {icon:"🧑‍🎓", name:"الباحث"},
+  {icon:"🤖", name:"الروبوت"}
+];
+
+const totalSteps = 18;
+let active = 0;
+let progress = [0,0,0,0];
+let num1, num2, correct;
+
+function toHindi(n){
+ const h=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+ return n.toString().split('').map(d=>h[d]).join('');
+}
+
+function levelRange(p){
+ if(p < 4) return [1000, 9000];
+ if(p < 8) return [5000, 20000];
+ if(p < 12) return [20000, 60000];
+ if(p < 16) return [40000, 99999];
+ return [70000, 99999];
+}
+
+function newQuestion(){
+ let [min,max] = levelRange(progress[active]);
+ num1 = Math.floor(Math.random()*(max-min))+min;
+ num2 = Math.floor(Math.random()*(num1-min))+min;
+ correct = num1 - num2;
+ document.getElementById("question").innerHTML =
+ `📜 ${toHindi(num1)} − ${toHindi(num2)} = ؟`;
+}
+
+function drawChars(){
+ const c=document.getElementById("chars");
+ c.innerHTML="";
+ characters.forEach((ch,i)=>{
+  let d=document.createElement("div");
+  d.className="character"+(i===active?" active":"");
+  d.innerHTML=`${ch.icon}<br>${ch.name}<br>مجموعة ${i+1}`;
+  d.onclick=()=>{active=i;drawChars();newQuestion();};
+  c.appendChild(d);
+ });
+}
+
+function drawPaths(){
+ const p=document.getElementById("paths");
+ p.innerHTML="";
+ progress.forEach((pr)=>{
+  let line=document.createElement("div");
+  line.className="path";
+  for(let i=0;i<totalSteps;i++){
+   let s=document.createElement("div");
+   s.className="step"+(i<pr?" done":"");
+   line.appendChild(s);
+  }
+  p.appendChild(line);
+ });
+}
+
+function check(){
+ let ans=Number(document.getElementById("answer").value);
+ if(ans===correct){
+  document.getElementById("correct").play();
+  progress[active]++;
+  document.getElementById("result").innerHTML="✅ فُتحت المخطوطة!";
+  if(progress[active]===totalSteps){
+    document.getElementById("question").innerHTML="🏆 وصلت إلى الكتاب الذهبي!";
+  } else newQuestion();
+ } else {
+  document.getElementById("wrong").play();
+  document.getElementById("result").innerHTML="❌ المخطوطة مغلقة";
+ }
+ document.getElementById("answer").value="";
+ drawPaths();
+}
+
+drawChars();
+drawPaths();
+newQuestion();
+</script>
+
+</body>
+</html>
